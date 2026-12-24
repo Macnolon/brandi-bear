@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brandi Bear</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/ui/estilos.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="escena"></canvas>
+  <div id="ui"></div>
+  <script>
+    // Si no llega algún archivo del programa, main.js no arranca y no puede avisar él.
+    function sinPrograma() {
+      document.getElementById('ui').innerHTML = '<div class="sin-programa"><p>No se ha podido cargar la mesa. Comprueba la conexión.</p><button type="button" onclick="location.reload()">Reintentar</button></div>';
+    }
+  </script>
+  <script type="module" src="./src/main.js" onerror="sinPrograma()"></script>
+</body>
+</html>

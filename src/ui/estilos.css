@@ -1,0 +1,318 @@
+/* Pantallas de Brandi Bear: refugio alpino al anochecer. Marfil y madera,
+   paneles de cristal ahumado, tipografía serif cálida para títulos y sans
+   discreta para avisos. La capa no recibe el ratón salvo en sus controles. */
+
+:root {
+  --marfil: #f4ead8;
+  --marfil-suave: rgba(244, 234, 216, 0.72);
+  --marfil-tenue: rgba(244, 234, 216, 0.42);
+  --tinta: #1c130d;
+  --madera: #8a5a33;
+  --miel: #e1a95f;
+  --brasa: #ffbf73;
+  --humo: rgba(24, 16, 11, 0.86); /* casi opaco: los paneles caen sobre cartas claras */
+  --humo-denso: rgba(18, 12, 8, 0.74);
+  --filo: rgba(244, 234, 216, 0.14);
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --sans: ui-sans-serif, -apple-system, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --lento: 420ms;
+  --rapido: 220ms;
+  --curva: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+html, body { margin: 0; height: 100%; background: #0e0b09; overflow: hidden; }
+/* Un canvas no se estira con inset: sin width/height se ve a su tamaño en
+   píxeles reales, el doble en pantallas Retina. */
+#escena { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+
+.pantallas {
+  position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none;
+  font: 500 14px/1.4 var(--sans); color: var(--marfil);
+  -webkit-font-smoothing: antialiased;
+}
+.pantallas .control { pointer-events: auto; }
+.aviso:not(.visible), .panel:not(.visible), .aviso:not(.visible) .control, .panel:not(.visible) .control, .velo:not(.visible) .control { pointer-events: none; }
+
+/* ---------- Paneles ---------- */
+.panel, .aviso {
+  background: var(--humo);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  border: 1px solid var(--filo);
+  box-shadow: 0 1px 0 rgba(255, 240, 215, 0.08) inset, 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+}
+
+/* Aparecer: suben un poco y se funden. */
+.aviso, .panel, .velo {
+  opacity: 0; transform: translateY(6px);
+  transition: opacity var(--rapido) ease, transform var(--lento) var(--curva), visibility 0s linear var(--lento);
+  visibility: hidden;
+}
+.aviso.visible, .panel.visible, .velo.visible {
+  opacity: 1; transform: none; visibility: visible;
+  transition: opacity var(--lento) ease, transform var(--lento) var(--curva), visibility 0s;
+}
+
+/* ---------- Avisos y paneles: abajo, siempre en el centro ---------- */
+/* Quedan sobre la parte baja de tu mano, sin tapar los números de las cartas.
+   El aviso se queda abajo del todo y los paneles salen encima. */
+.avisos {
+  position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); width: min(92vw, 600px); margin: 0 auto;
+  display: flex; flex-direction: column-reverse; align-items: center; gap: 8px;
+}
+.avisos > * { position: relative; max-width: 100%; box-sizing: border-box; }
+.avisos > :not(.visible) { position: absolute; bottom: 0; }
+/* Estos paneles ya dicen qué hacer: sin «Te toca» debajo, tapan menos la mano. */
+.avisos:has(> .selector.visible) > .aviso, .avisos:has(> .tirar.visible:not(.conexion)) > .aviso { display: none; }
+.conexion { padding: 8px 8px 8px 16px; }
+.conexion .texto-tirar { font-size: 15px; }
+
+.aviso {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 18px 9px 14px; border-radius: 22px;
+  font-size: 13px; letter-spacing: 0.04em; color: var(--marfil-suave);
+}
+.aviso b { color: var(--marfil); font-weight: 600; white-space: nowrap; }
+.aviso .nota {
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--marfil-tenue);
+  padding-left: 10px; border-left: 1px solid var(--filo);
+}
+.aviso .pista { text-transform: none; letter-spacing: 0.02em; font-size: 13px; color: var(--marfil-suave); }
+.aviso .pista[hidden] { display: none; }
+.punto {
+  width: 9px; height: 9px; border-radius: 50%; flex: none;
+  background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent), 0 0 12px var(--c);
+}
+.aviso[data-clave="turno"] .punto { animation: latido 2.4s ease-in-out infinite; }
+.puntos { display: inline-flex; gap: 3px; margin-left: -4px; }
+.puntos i { width: 3px; height: 3px; border-radius: 50%; background: var(--marfil-suave); animation: espera 1.2s infinite ease-in-out; }
+.puntos i:nth-child(2) { animation-delay: 0.15s; }
+.puntos i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes espera { 0%, 70%, 100% { opacity: 0.2; } 35% { opacity: 1; } }
+@keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+
+/* Contador del 7 */
+.contador {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 10px 8px 18px; border-radius: 12px;
+}
+.quedan { font: italic 500 17px/1 var(--serif); color: var(--marfil-suave); }
+.quedan b { font-style: normal; font-weight: 600; color: var(--brasa); font-size: 20px; margin-left: 2px; }
+.pips { display: inline-flex; gap: 5px; }
+.pips i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--brasa); box-shadow: 0 0 8px rgba(255, 191, 115, 0.55);
+  transition: background var(--rapido), box-shadow var(--rapido);
+}
+.pips i.gastado { background: transparent; box-shadow: inset 0 0 0 1px var(--marfil-tenue); }
+
+/* Botones de texto */
+button.control {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.control:focus-visible { outline: 1.5px solid var(--brasa); outline-offset: 3px; }
+.enlace {
+  padding: 6px 10px !important; border-radius: 8px; font-size: 13px !important;
+  color: var(--marfil-suave) !important; letter-spacing: 0.02em;
+  transition: background var(--rapido), color var(--rapido);
+}
+.enlace:hover:not(:disabled) { background: rgba(244, 234, 216, 0.08); color: var(--marfil) !important; }
+.enlace:disabled { opacity: 0.35; cursor: default; }
+
+/* Selector del comodín y de opción */
+.selector { padding: 14px 18px 12px; border-radius: 14px; text-align: center; }
+.titulo-selector { font: italic 500 18px/1.2 var(--serif); color: var(--marfil); margin-bottom: 12px; }
+.pie-selector { margin-top: 10px; font-size: 11px; letter-spacing: 0.08em; color: var(--marfil-tenue); }
+.fila-cartas { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.mini-carta {
+  width: 34px; height: 48px; border-radius: 4px !important;
+  background: linear-gradient(160deg, #fbf4e6, #ece0c6) !important;
+  color: #1b1a1f !important; font: 500 19px/48px 'Didot', 'Bodoni 72', var(--serif) !important;
+  box-shadow: 0 0 0 1px rgba(167, 129, 58, 0.55) inset, 0 6px 14px -6px rgba(0, 0, 0, 0.8);
+  transition: transform var(--rapido) var(--curva), box-shadow var(--rapido);
+}
+.mini-carta:nth-child(odd) { color: #b0222b !important; }
+.mini-carta:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(167, 129, 58, 0.9) inset, 0 0 18px rgba(255, 191, 115, 0.55), 0 10px 18px -8px rgba(0, 0, 0, 0.8); }
+.fila-opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.opcion {
+  padding: 8px 14px !important; border-radius: 8px; border: 1px solid var(--filo) !important;
+  background: rgba(244, 234, 216, 0.06) !important; font-size: 13px !important;
+  transition: background var(--rapido), border-color var(--rapido);
+}
+.opcion:hover { background: rgba(255, 191, 115, 0.16) !important; border-color: rgba(255, 191, 115, 0.5) !important; }
+
+/* Tirar la mano */
+.tirar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 10px 10px 20px; border-radius: 14px; }
+.texto-tirar { font: italic 500 17px/1.2 var(--serif); color: var(--marfil-suave); }
+.texto-tirar b { font-style: normal; font-weight: 600; color: var(--marfil); }
+
+/* Botón principal: marfil con tinta, serif. */
+.primario {
+  margin-top: 6px; padding: 13px 46px !important; border-radius: 3px;
+  background: linear-gradient(180deg, #f8efdf, #e8d9bd) !important; color: var(--tinta) !important;
+  font: italic 600 20px/1 var(--serif) !important; letter-spacing: 0.02em;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 -2px 0 rgba(138, 90, 51, 0.25) inset,
+              0 14px 30px -12px rgba(0, 0, 0, 0.85);
+  transition: transform var(--rapido) var(--curva), box-shadow var(--lento);
+}
+.primario:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 -2px 0 rgba(138, 90, 51, 0.25) inset,
+              0 0 0 1px rgba(255, 191, 115, 0.6), 0 0 34px rgba(255, 191, 115, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.85);
+}
+.primario:active { transform: translateY(1px); }
+.primario.pequeño { margin: 0; padding: 9px 22px !important; font-size: 16px !important; }
+
+/* Botón secundario: contorno sobre el cristal. */
+.secundario {
+  padding: 11px 24px !important; border-radius: 3px; border: 1px solid rgba(244, 234, 216, 0.3) !important;
+  background: rgba(18, 12, 8, 0.45) !important; font: italic 500 17px/1 var(--serif) !important; color: var(--marfil) !important;
+  transition: background var(--rapido), border-color var(--rapido);
+}
+.secundario:hover { background: rgba(225, 169, 95, 0.2) !important; border-color: rgba(255, 191, 115, 0.6) !important; }
+.fila-online { display: flex; gap: 10px; margin-top: 14px; }
+.continuar { margin-top: 12px; }
+
+/* Online */
+.codigo, .campo-codigo {
+  font: 500 clamp(52px, 9vw, 84px)/1 var(--serif) !important; letter-spacing: 0.16em; text-indent: 0.16em;
+  color: var(--miel) !important; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6); font-variant-numeric: lining-nums;
+}
+.codigo { user-select: text; -webkit-user-select: text; pointer-events: auto; }
+.campo-codigo {
+  width: 5.2em; max-width: 80vw; padding: 8px 0; text-align: center; text-transform: uppercase; border-radius: 0;
+  background: none; border: 0; border-bottom: 1px solid rgba(225, 169, 95, 0.55); outline: none;
+}
+.campo-codigo:focus { border-bottom-color: var(--brasa); }
+.campo-codigo::placeholder { color: var(--marfil-tenue); }
+.pie-codigo { margin: 16px 0 0; font-size: 13px; color: var(--marfil-suave); }
+.estado { margin: 20px 0 22px; min-height: 1.35em; }
+.estado .puntos { margin-left: 8px; vertical-align: middle; }
+.primario:disabled { opacity: 0.45; cursor: default; }
+
+/* Ayuda de teclas, abajo a la derecha y casi invisible. */
+.ayuda {
+  position: absolute; right: 20px; bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex; gap: 16px; font-size: 11px; letter-spacing: 0.06em; color: var(--marfil-tenue);
+  transition: opacity var(--lento);
+}
+.con-velo .ayuda { opacity: 0; }
+
+/* Cambiar de vista, arriba a la derecha. */
+.vista {
+  position: absolute; right: 18px; top: max(16px, env(safe-area-inset-top)); padding: 8px 10px 8px 16px !important;
+  border-radius: 999px; border: 1px solid var(--filo) !important; background: rgba(18, 12, 8, 0.6) !important;
+  color: var(--marfil-suave) !important; font: 500 13px/1 var(--sans) !important; transition: color var(--rapido), opacity var(--lento);
+}
+.vista:hover { color: var(--marfil) !important; border-color: rgba(255, 191, 115, 0.6) !important; }
+.vista kbd { margin: 0 0 0 8px; }
+.con-velo .vista { opacity: 0; pointer-events: none; }
+kbd {
+  font: 500 10px/1 var(--sans); padding: 3px 5px; margin-right: 4px; border-radius: 4px;
+  border: 1px solid var(--filo); background: rgba(244, 234, 216, 0.06); color: var(--marfil-suave);
+}
+
+/* ---------- Velos: inicio, fin, sin WebGL ---------- */
+.velo {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(14, 10, 7, 0.25), rgba(10, 7, 5, 0.82) 75%),
+    linear-gradient(180deg, rgba(10, 7, 5, 0.35), rgba(10, 7, 5, 0.6));
+  transform: none;
+}
+.velo:not(.visible) { pointer-events: none; }
+.tarjeta {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 44px 64px 38px; max-width: min(86vw, 520px);
+  transform: translateY(10px) scale(0.985); transition: transform 700ms var(--curva);
+}
+.velo.visible .tarjeta { transform: none; }
+
+.sobretitulo {
+  margin: 0 0 14px; font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--marfil-tenue);
+}
+.titulo {
+  margin: 0; font: 400 clamp(58px, 9vw, 104px)/0.92 var(--serif); letter-spacing: -0.01em; color: var(--marfil);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+}
+.titulo span { font-style: italic; color: var(--miel); }
+.filete {
+  display: flex; align-items: center; gap: 14px; width: 220px; margin: 22px 0 26px; color: var(--miel);
+}
+.filete::before, .filete::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(225, 169, 95, 0.6), transparent);
+}
+.flor { width: 18px; height: 18px; fill: currentColor; opacity: 0.85; }
+
+.etiqueta { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--marfil-tenue); }
+.campo-nombre {
+  width: 9.5em; max-width: 80vw; margin-bottom: 26px; padding: 4px 0 8px; text-align: center; border-radius: 0;
+  font: 500 26px/1.1 var(--serif) !important; color: var(--miel) !important;
+  background: none; border: 0; border-bottom: 1px solid rgba(225, 169, 95, 0.55); outline: none;
+}
+.campo-nombre:focus { border-bottom-color: var(--brasa); }
+.campo-nombre::placeholder { font-style: italic; color: var(--marfil-tenue); }
+.niveles { display: flex; gap: 6px; margin-bottom: 30px; padding: 4px; border-radius: 999px;
+           background: rgba(18, 12, 8, 0.45); border: 1px solid var(--filo); }
+.nivel {
+  padding: 8px 18px !important; border-radius: 999px; font: italic 500 17px/1 var(--serif) !important;
+  color: var(--marfil-suave) !important; transition: background var(--rapido), color var(--rapido), box-shadow var(--rapido);
+}
+.nivel:hover { color: var(--marfil) !important; }
+.nivel[aria-checked="true"] {
+  background: rgba(225, 169, 95, 0.2) !important; color: var(--marfil) !important;
+  box-shadow: 0 0 0 1px rgba(225, 169, 95, 0.55) inset;
+}
+.pie { margin: 22px 0 0; font-size: 12px; letter-spacing: 0.04em; color: var(--marfil-tenue); }
+
+.titulo-fin {
+  margin: 0; font: italic 400 clamp(60px, 10vw, 112px)/0.95 var(--serif); color: var(--marfil);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+}
+.ganamos .titulo-fin { color: var(--miel); text-shadow: 0 0 40px rgba(255, 191, 115, 0.35), 0 2px 30px rgba(0, 0, 0, 0.6); }
+.ganamos .filete { margin-top: 0; }
+.perdemos .filete { margin-top: 0; color: var(--marfil-tenue); }
+.subtitulo { margin: 14px 0 28px; font: italic 400 19px/1.35 var(--serif); color: var(--marfil-suave); }
+
+.sin-webgl .subtitulo { margin-top: 28px; }
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .aviso, .panel, .velo, .tarjeta, .mini-carta, .primario { transition-duration: 0s !important; transform: none !important; }
+  .aviso[data-clave="turno"] .punto, .puntos i { animation: none; }
+  .puntos i { opacity: 0.6; }
+}
+
+/* Pantallas estrechas */
+@media (max-width: 560px) {
+  .tarjeta { padding: 32px 20px; }
+  .ayuda { display: none; }
+}
+
+/* Carga */
+.barra { width: 220px; height: 3px; margin: 22px auto 6px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--marfil) 18%, transparent); }
+.barra i { display: block; height: 100%; background: var(--brasa); transform: scaleX(0); transform-origin: left; transition: transform 160ms linear; }
+
+/* Aviso de index.html cuando no llega el programa */
+.sin-programa { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; color: var(--marfil); pointer-events: auto; }
+.sin-programa button { font: inherit; padding: 10px 26px; border: 0; border-radius: 3px; background: var(--marfil); color: #1a120a; cursor: pointer; }
+
+/* Ventana apaisada: comodín en una fila baja, para no tapar tu mano. */
+@media (min-aspect-ratio: 1/1) {
+  .avisos .selector { padding: 8px 12px; }
+  .avisos .titulo-selector { font-size: 15px; margin-bottom: 6px; }
+  .avisos .pie-selector { display: none; }
+  .avisos .fila-cartas { gap: 5px; }
+  .avisos .mini-carta { width: 30px; height: 36px; font-size: 16px !important; line-height: 36px !important; }
+}
+
+/* Ventanas bajas: el inicio, más junto, para que quepa entero. */
+@media (max-height: 680px) {
+  .inicio .tarjeta { padding-top: 20px; padding-bottom: 16px; }
+  .inicio .titulo { font-size: clamp(48px, 11vh, 72px); }
+  .inicio .filete { margin: 12px 0 14px; }
+  .inicio .campo-nombre { margin-bottom: 16px; }
+  .inicio .niveles { margin-bottom: 18px; }
+  .inicio .pie { margin-top: 14px; }
+}
