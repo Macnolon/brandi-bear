@@ -24,6 +24,7 @@
 
 import { crearVelos } from './velos.js';
 import { LARGO_NOMBRE } from '../nombre.js';
+import { alternarPantalla, modoPantalla } from './pantalla-completa.js';
 
 const NOMBRES = ['Rojo', 'Amarillo', 'Azul', 'Verde'];
 const NIVELES = [
@@ -81,6 +82,27 @@ export function crearPantallas(raiz, { colores }) {
     const b = boton('vista', '', alPulsar);
     b.innerHTML = 'Cambiar vista <kbd>V</kbd>';
     raiz.append(b);
+  }
+
+  // Arriba a la izquierda, solo en el móvil: quitar la barra del navegador, o
+  // cómo hacerlo donde el navegador no deja (iPhone).
+  const modo = modoPantalla(window);
+  if (modo !== 'no') {
+    const ayudaIcono = el('div', 'panel ayuda-icono');
+    ayudaIcono.setAttribute('role', 'status');
+    ayudaIcono.textContent = 'Para jugar sin la barra: en el menú Compartir del navegador, elige «Añadir a pantalla de inicio» y abre el juego desde su icono.';
+    let quitar;
+    const explicar = () => {
+      clearTimeout(quitar);
+      const ver = !ayudaIcono.classList.contains('visible');
+      ayudaIcono.classList.toggle('visible', ver);
+      if (ver) quitar = setTimeout(() => ayudaIcono.classList.remove('visible'), 12000);
+    };
+    const b = boton('vista completa', 'Pantalla completa', async () => {
+      if (modo === 'icono' || !(await alternarPantalla(window))) explicar();
+    });
+    document.addEventListener('fullscreenchange', () => { b.textContent = document.fullscreenElement ? 'Salir' : 'Pantalla completa'; });
+    raiz.append(b, ayudaIcono);
   }
 
   // --- Desde qué asiento se mira ---
@@ -232,10 +254,14 @@ export function crearPantallas(raiz, { colores }) {
         <h1 class="titulo">Brandi <span>Bear</span></h1>
         <div class="filete">${FLOR}</div>`;
       const campo = el('input', 'control campo-nombre');
-      Object.assign(campo, { type: 'text', id: 'tu-nombre', maxLength: LARGO_NOMBRE, value: nombre, autocomplete: 'off', spellcheck: false, placeholder: 'Escríbelo aquí' });
+      Object.assign(campo, { type: 'text', id: 'tu-nombre', maxLength: LARGO_NOMBRE, value: nombre, autocomplete: 'off', spellcheck: false });
       campo.setAttribute('autocapitalize', 'words');
       campo.addEventListener('input', () => alNombre(campo.value));
-      campo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) campo.blur(); });
+      campo.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault(); // que ese mismo Intro no pulse el botón: aún puede querer «Crear partida»
+        jugar.focus({ preventScroll: true });
+      });
       const etiquetaNombre = el('label', 'etiqueta', 'Tu nombre');
       etiquetaNombre.htmlFor = campo.id;
       const grupo = el('div', 'niveles');

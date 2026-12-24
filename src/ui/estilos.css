@@ -200,13 +200,19 @@ button.control:focus-visible { outline: 1.5px solid var(--brasa); outline-offset
 
 /* Cambiar de vista, arriba a la derecha. */
 .vista {
-  position: absolute; right: 18px; top: max(16px, env(safe-area-inset-top)); padding: 8px 10px 8px 16px !important;
+  position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); padding: 8px 10px 8px 16px !important;
   border-radius: 999px; border: 1px solid var(--filo) !important; background: rgba(18, 12, 8, 0.6) !important;
   color: var(--marfil-suave) !important; font: 500 13px/1 var(--sans) !important; transition: color var(--rapido), opacity var(--lento);
 }
 .vista:hover { color: var(--marfil) !important; border-color: rgba(255, 191, 115, 0.6) !important; }
 .vista kbd { margin: 0 0 0 8px; }
 .con-velo .vista { opacity: 0; pointer-events: none; }
+/* Pantalla completa (móvil), arriba a la izquierda y también en el inicio. */
+.vista.completa, .con-velo .vista.completa { right: auto; left: max(18px, env(safe-area-inset-left)); z-index: 2; opacity: 1; pointer-events: auto; }
+.ayuda-icono {
+  position: absolute; z-index: 2; left: max(18px, env(safe-area-inset-left)); top: calc(max(16px, env(safe-area-inset-top)) + 44px);
+  max-width: 270px; padding: 12px 16px; border-radius: 12px; font-size: 13px;
+}
 kbd {
   font: 500 10px/1 var(--sans); padding: 3px 5px; margin-right: 4px; border-radius: 4px;
   border: 1px solid var(--filo); background: rgba(244, 234, 216, 0.06); color: var(--marfil-suave);
@@ -214,7 +220,7 @@ kbd {
 
 /* ---------- Velos: inicio, fin, sin WebGL ---------- */
 .velo {
-  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto;
+  position: absolute; inset: 0; display: grid; place-items: safe center; overflow: hidden auto; pointer-events: auto;
   background:
     radial-gradient(ellipse 70% 60% at 50% 45%, rgba(14, 10, 7, 0.25), rgba(10, 7, 5, 0.82) 75%),
     linear-gradient(180deg, rgba(10, 7, 5, 0.35), rgba(10, 7, 5, 0.6));
@@ -246,13 +252,15 @@ kbd {
 .flor { width: 18px; height: 18px; fill: currentColor; opacity: 0.85; }
 
 .etiqueta { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--marfil-tenue); }
+.inicio .etiqueta { color: var(--marfil); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+/* Recuadro opaco, como un papel: se ve a la primera que ahí se escribe. */
 .campo-nombre {
-  width: 9.5em; max-width: 80vw; margin-bottom: 26px; padding: 4px 0 8px; text-align: center; border-radius: 0;
-  font: 500 26px/1.1 var(--serif) !important; color: var(--miel) !important;
-  background: none; border: 0; border-bottom: 1px solid rgba(225, 169, 95, 0.55); outline: none;
+  width: 10.5em; max-width: 80vw; margin-bottom: 26px; padding: 9px 12px 10px; box-sizing: border-box; text-align: center;
+  font: 500 24px/1.1 var(--serif) !important; color: var(--tinta) !important;
+  background: #f4ead8; border: 2px solid var(--miel); border-radius: 6px; outline: none;
+  box-shadow: 0 2px 5px rgba(60, 35, 15, 0.28) inset, 0 8px 22px -10px rgba(0, 0, 0, 0.8);
 }
-.campo-nombre:focus { border-bottom-color: var(--brasa); }
-.campo-nombre::placeholder { font-style: italic; color: var(--marfil-tenue); }
+.campo-nombre:focus { border-color: var(--brasa); box-shadow: 0 2px 5px rgba(60, 35, 15, 0.28) inset, 0 0 0 3px rgba(255, 191, 115, 0.45); }
 .niveles { display: flex; gap: 6px; margin-bottom: 30px; padding: 4px; border-radius: 999px;
            background: rgba(18, 12, 8, 0.45); border: 1px solid var(--filo); }
 .nivel {
@@ -315,4 +323,35 @@ kbd {
   .inicio .campo-nombre { margin-bottom: 16px; }
   .inicio .niveles { margin-bottom: 18px; }
   .inicio .pie { margin-top: 14px; }
+}
+
+/* Pantallas táctiles: sin indicaciones de teclado. */
+@media (hover: none) and (pointer: coarse) {
+  .ayuda, .vista kbd { display: none; }
+  .vista { padding: 10px 16px !important; }
+}
+
+/* Móvil en horizontal: el inicio en filas de dos y el aviso, pequeño y pegado
+   abajo, para que se vean tus cartas. */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .tarjeta { padding: 12px 24px; }
+  .inicio .tarjeta {
+    display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 12px 20px;
+    max-width: 94vw; padding: 10px 16px;
+  }
+  .inicio .sobretitulo, .inicio .filete, .inicio .pie { display: none; }
+  .inicio .titulo { grid-column: 1 / -1; font-size: clamp(38px, 15vh, 60px); }
+  .inicio .etiqueta { margin: 0; justify-self: end; }
+  .inicio .campo-nombre, .inicio .niveles, .inicio .primario, .inicio .fila-online { margin: 0; }
+  .inicio .primario { justify-self: end; }
+  .inicio .continuar { grid-column: 1 / -1; margin: 0; }
+  .estado { margin: 10px 0 12px; }
+  .pie-codigo { margin-top: 8px; }
+  .titulo-fin { font-size: clamp(40px, 17vh, 64px); }
+  .fin .filete { margin-bottom: 10px; }
+  .fin .subtitulo { margin: 6px 0 14px; }
+  .avisos { bottom: max(4px, env(safe-area-inset-bottom)); gap: 5px; }
+  .aviso { padding: 4px 12px 4px 10px; font-size: 11.5px; }
+  .aviso .pista { font-size: 11.5px; }
+  .aviso .nota { font-size: 10px; }
 }
