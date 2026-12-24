@@ -13,14 +13,18 @@ export function limpiarNombre(texto) {
 }
 
 // Los cuatro nombres por asiento, vistos desde quien crea la partida o desde
-// quien se une. Las IA rivales van con su color.
+// quien se une. Las IA rivales van con su color. Sin `companero` (lo lleva la IA),
+// quien ha escrito su nombre tiene enfrente a Manolón, salvo que sea él mismo.
+const sinTildes = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 export function nombresMesa({ tuyo, companero, unido = false }) {
   const [yo, otro] = unido ? ['une', 'crea'] : ['crea', 'une'];
   const { amarillo, verde } = RIVALES;
+  const mio = limpiarNombre(tuyo);
+  const conIA = companero === undefined && mio && sinTildes(mio) !== sinTildes(POR_DEFECTO.crea);
   return [
-    limpiarNombre(tuyo) || POR_DEFECTO[yo],
+    mio || POR_DEFECTO[yo],
     unido ? verde : amarillo,
-    limpiarNombre(companero) || POR_DEFECTO[otro],
+    limpiarNombre(companero) || POR_DEFECTO[conIA ? 'crea' : otro],
     unido ? amarillo : verde,
   ];
 }

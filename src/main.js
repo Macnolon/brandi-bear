@@ -327,7 +327,7 @@ async function arrancar() {
         ajustes: tuning,
         nombre,
         alCambiar(estado, companero) {
-          if (estado === 'conectado') nombres.poner(nombresMesa({ tuyo: nombre, companero }));
+          if (estado === 'conectado') nombres.poner(nombresMesa({ tuyo: nombre, companero: companero ?? '' }));
           if (fase === 'espera' && estado === 'conectado') {
             fase = 'jugando';
             tarjeta.cerrar();
@@ -415,7 +415,7 @@ async function arrancar() {
           abrir: () => abrirCanal(codigo, { ajustes: tuning }),
           alMensaje(m) {
             if (m.t === 'partida') {
-              nombres.poner(nombresMesa({ tuyo: nombre, companero: m.nombre, unido: true }));
+              nombres.poner(nombresMesa({ tuyo: nombre, companero: m.nombre ?? '', unido: true }));
               pantallas.quitarFin();
               pantallas.quitarTirar();
               cartas.atenuar(null);
