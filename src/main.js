@@ -87,7 +87,7 @@ function almacen(nombre) {
 
 // El nombre escrito la última vez en este navegador, o ''.
 const CLAVE_NOMBRE = 'brandi-cat:nombre';
-const CLAVE_VISTA = 'brandi-cat:vista'; // 'normal' o 'alta'
+const CLAVE_VISTA = 'brandi-cat:vista'; // 'normal' o 'alta': la que eligió el jugador
 const recordado = (clave) => almacen('localStorage')?.getItem(clave) ?? '';
 const leerNombre = () => limpiarNombre(recordado(CLAVE_NOMBRE));
 function recordar(clave, valor) {
@@ -137,16 +137,16 @@ async function arrancar() {
       luzTurno.mirar(luz);
     },
   });
-  const cambiarVista = async (alta) => {
+  const cambiarVista = async (alta, elegida = true) => {
     try {
       await vistas.subir(alta);
-      recordar(CLAVE_VISTA, vistas.alta ? 'alta' : 'normal');
+      if (elegida) recordar(CLAVE_VISTA, vistas.alta ? 'alta' : 'normal');
     } catch (error) {
       console.error('Brandi Bear: no se pudo cambiar la vista', error);
       pantallas.aviso('No se ha podido cambiar la vista');
     }
   };
-  if (recordado(CLAVE_VISTA) === 'alta') await cambiarVista(true);
+  if ((recordado(CLAVE_VISTA) || tuning.encuadre.vistaInicial) === 'alta') await cambiarVista(true, false);
   const animador = crearAnimador({
     canicas,
     cartas,
