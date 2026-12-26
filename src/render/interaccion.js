@@ -11,11 +11,11 @@
 //   menos de `holguraPx`.
 // - Un clic en vacío (o en algo no pulsable), el botón derecho o Escape
 //   envían `{tipo:'atras'}`.
-// - Resaltado: anillo blanco sobre el tablero en cada hueco pulsable y borde
-//   blanco con resplandor (plano de cara a la cámara) tras cada canica pulsable;
-//   bajo el ratón, más claro. La canica elegida lleva un resplandor blanco.
+// - Resaltado: anillo blanco sobre el tablero en cada hueco pulsable y
+//   resplandor (plano de cara a la cámara) detrás de cada canica pulsable;
+//   bajo el ratón, más claro y ancho, y la propia canica se aclara. La canica elegida lleva un resplandor blanco.
 //   Las cartas no jugables se atenúan y la pulsable bajo el ratón se levanta.
-// - Dos geometrías, tres texturas y siete materiales para todas las aureolas
+// - Una geometría, dos texturas y seis materiales para todas las aureolas
 //   (grupos de mallas que se reutilizan); en cada fotograma solo se copian
 //   posiciones. El movimiento del ratón se procesa una vez por fotograma.
 import * as THREE from 'three';
@@ -41,11 +41,9 @@ function texturaRadial(paradas) {
 // Huecos: borde nítido alrededor de la boca, un velo claro dentro y un filo
 // oscuro por fuera (tercer valor = gris) para que destaque sobre la madera clara.
 const PARADAS_ANILLO = [[0, 0.28], [0.46, 0.2], [0.5, 1], [0.66, 1], [0.69, 0.6, 0], [0.8, 0.25, 0], [1, 0, 0]];
-// Canicas: un resplandor ancho del color de su estado y, encima, un borde
-// blanco nítido con filo oscuro. Van en dos capas para que el resplandor de una
-// no tape el borde de la vecina. La canica tapa el centro (hasta ~0,43).
-const PARADAS_BRILLO = [[0, 1], [0.54, 1], [0.68, 0.6], [0.82, 0.22], [1, 0]];
-const PARADAS_BORDE = [[0, 1], [0.51, 1], [0.535, 0.7, 40], [0.58, 0, 40], [1, 0, 40]];
+// Canicas: resplandor detrás de la canica, que asoma alrededor de
+// su silueta (la canica ocupa ~la mitad central y tapa el centro).
+const PARADAS_BRILLO = [[0, 1], [0.5, 1], [0.6, 0.75], [0.75, 0.28], [1, 0]];
 
 // Clave de un objetivo, para comparar lo que hay bajo el ratón con lo pulsable.
 export function claveObjetivo(o) {
@@ -85,29 +83,24 @@ export function crearInteraccion({
   grupo.name = 'resaltados';
   scene.add(grupo);
   const comun = { transparent: true, depthWrite: false, toneMapped: false };
-  const tresMateriales = (Clase, map, color = aj.color) => ({
-    normal: new Clase({ ...comun, map, color, opacity: aj.opacidad }),
-    encima: new Clase({ ...comun, map, color: aj.colorEncima, opacity: aj.opacidadEncima }),
+  const tresMateriales = (Clase, map, color, colorEncima, opacidad) => ({
+    normal: new Clase({ ...comun, map, color, opacity: opacidad }),
+    encima: new Clase({ ...comun, map, color: colorEncima, opacity: aj.opacidadEncima }),
     elegida: new Clase({ ...comun, map, color: aj.colorElegida, opacity: aj.opacidadElegida }),
   });
   const geoAnillo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const geoBrillo = new THREE.PlaneGeometry(1, 1);
-  const matBorde = new THREE.MeshBasicMaterial({ ...comun, map: texturaRadial(PARADAS_BORDE) });
   const estilos = {
     anillo: {
-      mats: tresMateriales(THREE.MeshBasicMaterial, texturaRadial(PARADAS_ANILLO), aj.colorHueco),
+      mats: tresMateriales(THREE.MeshBasicMaterial, texturaRadial(PARADAS_ANILLO), aj.colorHueco, aj.colorEncima, aj.opacidad),
       crear: (mat) => new THREE.Mesh(geoAnillo, mat),
       libres: [],
     },
     brillo: {
-      mats: tresMateriales(THREE.MeshBasicMaterial, texturaRadial(PARADAS_BRILLO)),
+      mats: tresMateriales(THREE.MeshBasicMaterial, texturaRadial(PARADAS_BRILLO), aj.color, aj.colorCanicaEncima, 1),
       crear: (mat) => {
         const m = new THREE.Mesh(geoBrillo, mat);
         m.userData.miraCamara = true;
-        const borde = new THREE.Mesh(geoBrillo, matBorde);
-        borde.renderOrder = 2.5;
-        borde.raycast = () => {};
-        m.add(borde);
         return m;
       },
       libres: [],
@@ -164,6 +157,7 @@ export function crearInteraccion({
       elegida = null;
     }
     encima = null;
+    canicas.aclarar(null);
     canvas.style.cursor = '';
   }
 
@@ -263,9 +257,12 @@ export function crearInteraccion({
     if (clave === encima) return;
     const anterior = encima ? pulsables.get(encima) : null;
     if (anterior?.aureola) ponerMaterial(anterior.aureola, 'normal');
+    if (anterior?.objetivo.tipo === 'canica') anterior.aureola.scale.setScalar(aj.tamañoCanica);
     encima = clave;
     const p = clave ? pulsables.get(clave) : null;
     if (p?.aureola) ponerMaterial(p.aureola, 'encima');
+    if (p?.objetivo.tipo === 'canica') p.aureola.scale.setScalar(aj.tamañoEncima);
+    canicas.aclarar(p?.objetivo.tipo === 'canica' ? p.objetivo.id : null);
     cartas.levantar(p?.objetivo.tipo === 'carta' ? p.objetivo.id : null);
     canvas.style.cursor = p ? 'pointer' : '';
   }
@@ -291,9 +288,6 @@ export function crearInteraccion({
       const k = quieto.matches ? 1 : 1 - aj.pulso * 0.5 + Math.sin(t * w) * aj.pulso * 0.5;
       estilos.anillo.mats.normal.opacity = aj.opacidad * k;
     }
-    // Las canicas laten de tamaño: el borde crece y encoge, sin apagarse.
-    const late = quieto.matches ? 1 : 1 + aj.latidoCanica * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / aj.periodoPulso));
-    for (const [clave, p] of pulsables) if (p.aureola?.userData.miraCamara) p.aureola.scale.setScalar(aj.tamañoCanica * (clave === encima ? 1 + aj.latidoCanica : late));
     const y = aj.elevacion;
     for (const p of pulsables.values()) if (p.aureola) colocarAureola(p.aureola, p.objeto, y);
     if (elegida) colocarAureola(elegida.aureola, elegida.objeto, y);

@@ -4,9 +4,8 @@ import * as THREE from 'three';
 import { crearMazo } from '../game/mazo.js';
 import { archivoDe, DORSO } from './caras.js';
 
-const FONDO = './assets/fondos/anochecer.webp';
-const LUZ = './assets/texturas/luz-tablero.webp'; // máscara de la luz del turno (render/luz-turno.js)
-const sufijo = (alta) => (alta ? '-alta' : '');
+const FONDO = './assets/fondos/anochecer-alta.webp';
+const LUZ = './assets/texturas/luz-tablero-alta.webp'; // máscara de la luz del turno (render/luz-turno.js)
 const MONEDA = './assets/texturas/moneda.webp'; // la de quien reparte
 const CANICAS = ['rojo', 'amarillo', 'azul', 'verde'].map((c) => `./assets/canicas/${c}.webp`); // por asiento
 const ANISOTROPIA = 8;
@@ -42,16 +41,10 @@ async function cargarLetra() {
   }
 }
 
-// La foto de una vista (render/vistas.js). `girada` = desde el sitio de Azul
+// La foto desde un sitio (render/vistas.js). `girada` = desde el de Azul
 // (quien se une online).
-export const cargarFondo = ({ alta, girada }) => (
-  cargarTextura(new THREE.TextureLoader(), `./assets/fondos/anochecer${girada ? '-azul' : ''}${sufijo(alta)}.webp`));
-
-// La máscara es una medida, no un color.
-export const cargarLuz = ({ alta }) => cargarTextura(new THREE.TextureLoader(), LUZ.replace('.webp', `${sufijo(alta)}.webp`)).then((t) => {
-  t.colorSpace = THREE.NoColorSpace;
-  return t;
-});
+export const cargarFondo = ({ girada }) => (
+  cargarTextura(new THREE.TextureLoader(), girada ? FONDO.replace('-alta', '-azul-alta') : FONDO));
 
 // `alProgresar(fraccion)` de 0 a 1.
 export async function cargarRecursos(alProgresar = () => {}) {

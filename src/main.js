@@ -6,8 +6,7 @@
 // (partida, escena, cámara y algo más para depurar).
 import { tuning } from './tuning.js';
 import { crearEscena } from './render/escena.js';
-import { cargarRecursos, cargarFondo, cargarLuz } from './render/recursos.js';
-import { vistaAlta } from './render/foto-datos-alta.js';
+import { cargarRecursos, cargarFondo } from './render/recursos.js';
 import { crearVistas } from './render/vistas.js';
 import { crearGeometria } from './render/geometria.js';
 import { crearHuecos } from './render/huecos.js';
@@ -87,7 +86,6 @@ function almacen(nombre) {
 
 // El nombre escrito la última vez en este navegador, o ''.
 const CLAVE_NOMBRE = 'brandi-cat:nombre';
-const CLAVE_VISTA = 'brandi-cat:vista'; // 'normal' o 'alta': la que eligió el jugador
 const recordado = (clave) => almacen('localStorage')?.getItem(clave) ?? '';
 const leerNombre = () => limpiarNombre(recordado(CLAVE_NOMBRE));
 function recordar(clave, valor) {
@@ -124,29 +122,8 @@ async function arrancar() {
   const nombres = crearNombres(escena.fondo, camera, tuning);
   const luzTurno = crearLuzTurno(escena.fondo, camera, recursos.luz, tuning);
   escena.alFotograma(luzTurno.actualizar);
-  // Mirar la mesa desde más alto o como siempre, y desde el otro sitio.
-  const vistas = crearVistas({
-    cargarFondo,
-    cargarLuz,
-    fondo: recursos.fondo,
-    luz: recursos.luz,
-    aplicar({ alta, fondo, luz }) {
-      escena.ponerFondo(fondo, ...(alta ? [vistaAlta, tuning.encuadre.seguraAlta] : []));
-      canicas.mirar();
-      nombres.mirar();
-      luzTurno.mirar(luz);
-    },
-  });
-  const cambiarVista = async (alta, elegida = true) => {
-    try {
-      await vistas.subir(alta);
-      if (elegida) recordar(CLAVE_VISTA, vistas.alta ? 'alta' : 'normal');
-    } catch (error) {
-      console.error('Brandi Bear: no se pudo cambiar la vista', error);
-      pantallas.aviso('No se ha podido cambiar la vista');
-    }
-  };
-  if ((recordado(CLAVE_VISTA) || tuning.encuadre.vistaInicial) === 'alta') await cambiarVista(true, false);
+  // Mirar la mesa desde el otro sitio (quien se une).
+  const vistas = crearVistas({ cargarFondo, fondo: recursos.fondo, aplicar: escena.ponerFondo });
   const animador = crearAnimador({
     canicas,
     cartas,
@@ -484,13 +461,6 @@ async function arrancar() {
     partida?.acelerar(false);
   });
   addEventListener('blur', () => partida?.acelerar(false));
-
-  // Botón y tecla V: la otra vista de la mesa.
-  pantallas.botonVista(() => cambiarVista(!vistas.alta));
-  addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'v' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLInputElement) return;
-    cambiarVista(!vistas.alta);
-  });
 
   if (depurar) {
     window.brandi = {

@@ -198,17 +198,13 @@ button.control:focus-visible { outline: 1.5px solid var(--brasa); outline-offset
 }
 .con-velo .ayuda { opacity: 0; }
 
-/* Cambiar de vista, arriba a la derecha. */
-.vista {
-  position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); padding: 8px 10px 8px 16px !important;
-  border-radius: 999px; border: 1px solid var(--filo) !important; background: rgba(18, 12, 8, 0.6) !important;
-  color: var(--marfil-suave) !important; font: 500 13px/1 var(--sans) !important; transition: color var(--rapido), opacity var(--lento);
-}
-.vista:hover { color: var(--marfil) !important; border-color: rgba(255, 191, 115, 0.6) !important; }
-.vista kbd { margin: 0 0 0 8px; }
-.con-velo .vista { opacity: 0; pointer-events: none; }
 /* Pantalla completa (móvil), arriba a la izquierda y también en el inicio. */
-.vista.completa, .con-velo .vista.completa { right: auto; left: max(18px, env(safe-area-inset-left)); z-index: 2; opacity: 1; pointer-events: auto; }
+.completa {
+  position: absolute; z-index: 2; left: max(18px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); padding: 8px 10px 8px 16px !important;
+  border-radius: 999px; border: 1px solid var(--filo) !important; background: rgba(18, 12, 8, 0.6) !important;
+  color: var(--marfil-suave) !important; font: 500 13px/1 var(--sans) !important; transition: color var(--rapido);
+}
+.completa:hover { color: var(--marfil) !important; border-color: rgba(255, 191, 115, 0.6) !important; }
 .ayuda-icono {
   position: absolute; z-index: 2; left: max(18px, env(safe-area-inset-left)); top: calc(max(16px, env(safe-area-inset-top)) + 44px);
   max-width: 270px; padding: 12px 16px; border-radius: 12px; font-size: 13px;
@@ -327,8 +323,8 @@ kbd {
 
 /* Pantallas táctiles: sin indicaciones de teclado. */
 @media (hover: none) and (pointer: coarse) {
-  .ayuda, .vista kbd { display: none; }
-  .vista { padding: 10px 16px !important; }
+  .ayuda { display: none; }
+  .completa { padding: 10px 16px !important; }
 }
 
 /* Móvil en horizontal: el inicio en filas de dos y el aviso, pequeño y pegado

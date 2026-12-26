@@ -77,11 +77,6 @@ export function crearLuzTurno(fondo, camera, mascara, ajustes) {
 
   let turno = null;
   return {
-    // Al cambiar de vista: otra cámara y otra máscara.
-    mirar(otraMascara) {
-      material.uniforms.ojo.value.setFromMatrixPosition(camera.matrixWorld);
-      material.uniforms.mascara.value = otraMascara;
-    },
     girar, // ver la mesa desde otro asiento
     // Asiento que se ilumina, o null para apagarla.
     poner(asiento) { turno = asiento; },

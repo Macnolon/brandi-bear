@@ -10,7 +10,6 @@
 //   Promise<{accion: 'solo'|'crear'|'unirse'|'continuar', nivel, nombre}>
 // - mesa({giro, online}): desde qué asiento se mira (nombres y colores) y si el compañero es humano.
 // - sala(), unirse(), avisoConexion(): partida online.
-// - botonVista(alPulsar): pone el botón «Cambiar vista».
 // - aviso(clave, datos): 'turno' {asiento}, 'intercambio', 'esperaCompanero', 'errorIA', o null (lo quita).
 // - contadorSiete(sel | null, alDeshacer): «Quedan N» con «Deshacer».
 // - elegirValor(valores | null, alElegir(como)) y elegirOpcion(opciones |
@@ -77,13 +76,6 @@ export function crearPantallas(raiz, { colores }) {
   const ayuda = el('div', 'ayuda', '<span><kbd>Esc</kbd> atrás</span><span><kbd>Espacio</kbd> acelera</span>');
   raiz.append(avisos, ayuda);
 
-  // Arriba a la derecha, durante la partida: mirar la mesa desde más alto o no.
-  function botonVista(alPulsar) {
-    const b = boton('vista', '', alPulsar);
-    b.innerHTML = 'Cambiar vista <kbd>V</kbd>';
-    raiz.append(b);
-  }
-
   // Arriba a la izquierda, solo en el móvil: quitar la barra del navegador, o
   // cómo hacerlo donde el navegador no deja (iPhone).
   const modo = modoPantalla(window);
@@ -98,7 +90,7 @@ export function crearPantallas(raiz, { colores }) {
       ayudaIcono.classList.toggle('visible', ver);
       if (ver) quitar = setTimeout(() => ayudaIcono.classList.remove('visible'), 12000);
     };
-    const b = boton('vista completa', 'Pantalla completa', async () => {
+    const b = boton('completa', 'Pantalla completa', async () => {
       if (modo === 'icono' || !(await alternarPantalla(window))) explicar();
     });
     document.addEventListener('fullscreenchange', () => { b.textContent = document.fullscreenElement ? 'Salir' : 'Pantalla completa'; });
@@ -436,7 +428,6 @@ export function crearPantallas(raiz, { colores }) {
   }
 
   return {
-    botonVista,
     inicio,
     aviso: ponerAviso,
     contadorSiete,

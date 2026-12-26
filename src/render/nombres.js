@@ -123,7 +123,6 @@ export function crearNombres(fondo, camera, ajustes) {
 
   let puestos = '';
   return {
-    mirar() { material.uniforms.ojo.value.setFromMatrixPosition(camera.matrixWorld); }, // al cambiar de vista
     // Los cuatro nombres por asiento, vistos desde quien mira.
     poner(nombres) {
       const clave = nombres.join('\n');

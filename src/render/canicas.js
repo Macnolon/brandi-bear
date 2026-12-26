@@ -22,6 +22,13 @@ export function crearCanicas(geo, camera, texturas, ajustes) {
   const discoSombra = new THREE.CircleGeometry(so.radio, c.segmentos).rotateX(-Math.PI / 2);
   const mapaSombra = texturaSombra();
   const materiales = texturas.map((map) => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
+  // Las mismas, más claras, para la que está bajo el ratón.
+  const claras = new Map(materiales.map((mat) => {
+    const clara = mat.clone();
+    clara.color.setScalar(ajustes.resaltado.aclararCanica);
+    return [mat, clara];
+  }));
+  let aclarada = null; // {malla, material de siempre}
 
   const grupo = new THREE.Group();
   grupo.name = 'canicas';
@@ -69,13 +76,18 @@ export function crearCanicas(geo, camera, texturas, ajustes) {
     sombras,
     actualizar,
     malla: (id) => mallas.get(id),
-    // Al cambiar de vista: otra vez de cara a la cámara.
-    mirar() {
-      for (const m of mallas.values()) m.quaternion.copy(camera.quaternion);
-    },
     // Ver la mesa desde otro asiento: tus canicas (0-3) llevan ese color.
     girar(asientos) {
+      aclarada = null;
       for (const [id, m] of mallas) m.material = materiales[(Math.floor(id / 4) + asientos) % materiales.length];
+    },
+    // Aclara una canica (la de debajo del ratón) y devuelve a la anterior su
+    // aspecto; null = ninguna.
+    aclarar(id) {
+      if (aclarada) aclarada.malla.material = aclarada.material;
+      const malla = id === null ? null : mallas.get(id);
+      aclarada = malla ? { malla, material: malla.material } : null;
+      if (malla) malla.material = claras.get(malla.material);
     },
     reposo,
     // Pone cada canica de la vista en su hueco, sin animar. Las que no están

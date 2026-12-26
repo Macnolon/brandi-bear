@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { encuadrar } from './encuadre.js';
 import { foto } from './foto-datos.js';
+import { vistaAlta } from './foto-datos-alta.js';
 
 // La perspectiva de la foto no es la de una cámara perfecta: su matriz lleva
 // una ligera deformación, que la cámara de Three.js quita en cada fotograma.
@@ -23,15 +24,11 @@ function crearCamara({ cerca, lejos }) {
   const fov = 2 * THREE.MathUtils.radToDeg(Math.atan(foto.alto / 2 / foto.focal));
   const camera = new CamaraFoto(fov, foto.ancho / foto.alto, cerca, lejos);
   camera.matrixAutoUpdate = false;
-  situar(camera, foto.vista);
-  return camera;
-}
-
-function situar(camera, vista) {
-  camera.matrix.set(...vista).invert();
+  camera.matrix.set(...vistaAlta).invert();
   // Posición y giro (casi exactos) para lo que mira hacia la cámara.
   camera.matrix.decompose(camera.position, camera.quaternion, new THREE.Vector3());
   camera.updateMatrixWorld(true);
+  return camera;
 }
 
 export function crearEscena(canvas, texturaFondo, ajustes) {
@@ -57,13 +54,12 @@ export function crearEscena(canvas, texturaFondo, ajustes) {
   fondo.raycast = () => {};
   camera.add(fondo);
 
-  let segura = encuadre.segura;
   function ajustar() {
     const w = innerWidth, h = innerHeight;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, render.pixelRatioMax));
     renderer.setSize(w, h, false);
-    const { escala, x, y } = encuadrar(w, h, foto, segura);
+    const { escala, x, y } = encuadrar(w, h, foto, encuadre.segura);
     camera.setViewOffset(foto.ancho * escala, foto.alto * escala, -x, -y - desfase * escala, w, h);
   }
   addEventListener('resize', ajustar);
@@ -98,13 +94,7 @@ export function crearEscena(canvas, texturaFondo, ajustes) {
     camera,
     fondo,
     alFotograma: (fn) => fns.push(fn),
-    // Cambia la foto y, con ella, la cámara: `vista` es su matriz y `zona`, lo
-    // que no se puede recortar (tuning.encuadre).
-    ponerFondo(textura, vista = foto.vista, zona = encuadre.segura) {
-      fondo.material.map = textura;
-      segura = zona;
-      situar(camera, vista);
-      ajustar();
-    },
+    // La misma mesa desde otro sitio: otra foto, la misma cámara.
+    ponerFondo(textura) { fondo.material.map = textura; },
   };
 }

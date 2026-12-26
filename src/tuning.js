@@ -14,9 +14,7 @@ export const tuning = {
     descarte: { x: 1.11, z: -0.56 },
   },
   // Parte de la foto (en sus píxeles) que nunca se recorta: tablero, manos y tu abanico.
-  // Una zona por vista (render/vistas.js); en la alta el tablero ocupa más.
-  // vistaInicial = 'alta' o 'normal', para quien no ha elegido otra.
-  encuadre: { vistaInicial: 'alta', segura: { x: 70, y: 335, ancho: 1395, alto: 605.5 }, seguraAlta: { x: 70, y: 210, ancho: 1395, alto: 690 } },
+  encuadre: { segura: { x: 70, y: 210, ancho: 1395, alto: 690 } },
   // pensarIA = lo que espera la IA antes de cada jugada, en ms.
   ritmo: { pensarIA: 700, saltoCasilla: 110, vuelo: 450, cartaAlDescarte: 400, reparto: 70, acelerado: 3, pasoMaximo: 0.05,
            // Fallos seguidos de la IA de un asiento antes de rendirse (se tira la mano o se para).
@@ -30,7 +28,7 @@ export const tuning = {
            // Curvas: 'lineal', 'suave' (smoothstep) o 'cubica' (ease-in-out cúbica).
            vueloReparto: 320, fin: 900, alturaSalto: 0.16, alturaArco: 0.9, alturaVuelo: 1.1,
            cruceLateral: 0.35, curvaSalto: 'suave', curvaVuelo: 'cubica' },
-  camara: { cerca: 5, lejos: 100, fondo: 60 }, // la perspectiva es la de la foto (render/foto-datos.js)
+  camara: { cerca: 5, lejos: 100, fondo: 60 }, // la perspectiva es la de la foto (render/foto-datos.js y foto-datos-alta.js)
   cartas: {
     ancho: 1.3, alto: 1.82,
     grosor: 0.006,          // una carta suelta (se ve el canto)
@@ -71,14 +69,16 @@ export const tuning = {
   // Resaltados de lo pulsable (render/interaccion.js): anillo en las casillas y
   // resplandor detrás de las canicas. Por estado (normal, bajo el ratón, canica
   // elegida): color y opacidad. tamaño = lado del plano del anillo y del
-  // resplandor; pulso = vaivén de la opacidad (0 lo quita) con su periodo en s;
-  // latidoCanica = cuánto crece y encoge la luz de las canicas (0 lo quita);
+  // resplandor; pulso = vaivén de la opacidad del anillo (0 lo quita) con su periodo en s;
   // holguraPx = distancia en píxeles a la que un clic aún cuenta; elevacion =
   // altura sobre el tablero; aureolas = anillos creados de antemano.
+  // Canica bajo el ratón: colorCanicaEncima y tamañoEncima de su resplandor;
+  // aclararCanica = cuánto se aclara ella misma (1 = nada).
   // colorHueco = borde de las casillas de destino.
-  resaltado: { colorHueco: '#ffffff', color: '#ff7a00', opacidad: 0.95, colorEncima: '#ffd23c', opacidadEncima: 1,
+  resaltado: { colorHueco: '#ffffff', color: '#ffd23c', opacidad: 0.95, colorEncima: '#ffd23c', opacidadEncima: 1,
                colorElegida: '#fff6df', opacidadElegida: 1,
-               tamaño: 0.86, tamañoCanica: 1.1, tamañoElegida: 1.25, latidoCanica: 0.12, pulso: 0.3, periodoPulso: 1.4,
+               colorCanicaEncima: '#fff3a0', tamañoEncima: 1.25, aclararCanica: 1.7,
+               tamaño: 0.86, tamañoCanica: 0.95, tamañoElegida: 0.95, pulso: 0.3, periodoPulso: 1.8,
                holguraPx: 16, elevacion: 0.004, aureolas: 40 },
   colores: ['#c8352f', '#e2b23a', '#2f6fc8', '#3a9a5b'], // por asiento: rojo, amarillo, azul, verde
   // Luz bajo el tablero en el lado de quien juega (render/luz-turno.js), de su
