@@ -18,7 +18,7 @@ export const tuning = {
   // vistaInicial = 'alta' o 'normal', para quien no ha elegido otra.
   encuadre: { vistaInicial: 'alta', segura: { x: 70, y: 335, ancho: 1395, alto: 605.5 }, seguraAlta: { x: 70, y: 210, ancho: 1395, alto: 690 } },
   // pensarIA = lo que espera la IA antes de cada jugada, en ms.
-  ritmo: { pensarIA: 900, saltoCasilla: 110, vuelo: 450, cartaAlDescarte: 400, reparto: 70, acelerado: 3, pasoMaximo: 0.05,
+  ritmo: { pensarIA: 700, saltoCasilla: 110, vuelo: 450, cartaAlDescarte: 400, reparto: 70, acelerado: 3, pasoMaximo: 0.05,
            // Fallos seguidos de la IA de un asiento antes de rendirse (se tira la mano o se para).
            reintentosIA: 3,
            // Animaciones (render/plan-animacion.js y render/animador.js). Duraciones en ms:
