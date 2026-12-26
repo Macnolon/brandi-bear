@@ -18,7 +18,7 @@ export const tuning = {
   // vistaInicial = 'alta' o 'normal', para quien no ha elegido otra.
   encuadre: { vistaInicial: 'alta', segura: { x: 70, y: 335, ancho: 1395, alto: 605.5 }, seguraAlta: { x: 70, y: 210, ancho: 1395, alto: 690 } },
   // pensarIA = lo que espera la IA antes de cada jugada, en ms.
-  ritmo: { pensarIA: 1100, saltoCasilla: 110, vuelo: 450, cartaAlDescarte: 400, reparto: 70, acelerado: 3, pasoMaximo: 0.05,
+  ritmo: { pensarIA: 900, saltoCasilla: 110, vuelo: 450, cartaAlDescarte: 400, reparto: 70, acelerado: 3, pasoMaximo: 0.05,
            // Fallos seguidos de la IA de un asiento antes de rendirse (se tira la mano o se para).
            reintentosIA: 3,
            // Animaciones (render/plan-animacion.js y render/animador.js). Duraciones en ms:
@@ -72,12 +72,13 @@ export const tuning = {
   // resplandor detrás de las canicas. Por estado (normal, bajo el ratón, canica
   // elegida): color y opacidad. tamaño = lado del plano del anillo y del
   // resplandor; pulso = vaivén de la opacidad (0 lo quita) con su periodo en s;
+  // latidoCanica = cuánto crece y encoge la luz de las canicas (0 lo quita);
   // holguraPx = distancia en píxeles a la que un clic aún cuenta; elevacion =
   // altura sobre el tablero; aureolas = anillos creados de antemano.
   // colorHueco = borde de las casillas de destino.
-  resaltado: { colorHueco: '#ffffff', color: '#ff8a00', opacidad: 0.95, colorEncima: '#ffd23c', opacidadEncima: 1,
+  resaltado: { colorHueco: '#ffffff', color: '#ff7a00', opacidad: 0.95, colorEncima: '#ffd23c', opacidadEncima: 1,
                colorElegida: '#fff6df', opacidadElegida: 1,
-               tamaño: 0.86, tamañoCanica: 0.95, tamañoElegida: 0.95, pulso: 0.3, periodoPulso: 1.8,
+               tamaño: 0.86, tamañoCanica: 1.1, tamañoElegida: 1.25, latidoCanica: 0.12, pulso: 0.3, periodoPulso: 1.4,
                holguraPx: 16, elevacion: 0.004, aureolas: 40 },
   colores: ['#c8352f', '#e2b23a', '#2f6fc8', '#3a9a5b'], // por asiento: rojo, amarillo, azul, verde
   // Luz bajo el tablero en el lado de quien juega (render/luz-turno.js), de su
