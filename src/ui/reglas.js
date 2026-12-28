@@ -62,15 +62,17 @@ export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
   velo.innerHTML = `<div class="rg">
     <header class="rg-cabecera"><h2>Reglas</h2></header>
     <nav class="rg-indice" id="rg-indice" aria-label="Temas"></nav>
+    <div class="rg-titulo"><h3 aria-live="polite"></h3></div>
     <main class="rg-lamina" aria-live="polite"></main>
-    <footer class="rg-pie"></footer>
   </div>`;
-  const [cabecera, indice, lamina, pie] = velo.firstElementChild.children;
+  const [cabecera, indice, barra, lamina] = velo.firstElementChild.children;
 
   const temas = boton('secundario rg-temas', 'Índice', () => verIndice(!indice.classList.contains('abierto')));
   temas.setAttribute('aria-controls', 'rg-indice');
   const cerrarBoton = boton('enlace rg-cerrar', 'Cerrar', () => cerrar());
-  cabecera.append(temas, cerrarBoton);
+  const cuenta = document.createElement('span');
+  cuenta.className = 'rg-cuenta';
+  cabecera.append(cuenta, temas, cerrarBoton);
   function verIndice(si) {
     indice.classList.toggle('abierto', si);
     temas.setAttribute('aria-expanded', String(si));
@@ -81,11 +83,10 @@ export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
     indice.append(b);
     return b;
   });
-  const atras = boton('secundario', 'Atrás', () => ir(actual - 1));
-  const cuenta = document.createElement('span');
-  cuenta.className = 'rg-cuenta';
-  const siguiente = boton('primario pequeño', 'Siguiente', () => (actual === LAMINAS.length - 1 ? cerrar() : ir(actual + 1)));
-  pie.append(atras, cuenta, siguiente);
+  // Junto al título. En el móvil, el CSS cambia el texto por una flecha.
+  const atras = boton('secundario rg-paso atras', 'Atrás', () => ir(actual - 1));
+  const siguiente = boton('primario pequeño rg-paso', 'Siguiente', () => (actual === LAMINAS.length - 1 ? cerrar() : ir(actual + 1)));
+  barra.append(atras, siguiente);
 
   function parar() {
     cancelAnimationFrame(animacion);
@@ -132,7 +133,8 @@ export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
     actual = i;
     const { titulo, texto, grafico } = LAMINAS[i];
     lamina.className = `rg-lamina de-${grafico.tipo}`;
-    lamina.innerHTML = `<div class="rg-texto"><h3>${titulo}</h3>${texto.map((p) => `<p>${p}</p>`).join('')}</div><div class="rg-figura"></div><div class="rg-jugada" aria-live="off"></div>`;
+    lamina.innerHTML = `<div class="rg-texto">${texto.map((p) => `<p>${p}</p>`).join('')}</div><div class="rg-figura"></div><div class="rg-jugada" aria-live="off"></div>`;
+    barra.firstElementChild.textContent = titulo;
     lamina.scrollTop = 0;
     const [, figura, jugada] = lamina.children;
     if (grafico.tipo === 'tablero') animar(grafico, figura, jugada);
@@ -143,6 +145,7 @@ export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
     entradas.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     cuenta.textContent = `${i + 1} de ${LAMINAS.length}`;
     atras.disabled = i === 0;
+    siguiente.classList.toggle('ultima', i === LAMINAS.length - 1);
     siguiente.textContent = i === LAMINAS.length - 1 ? 'A jugar' : 'Siguiente';
   }
 

@@ -3,14 +3,15 @@
 .rg {
   box-sizing: border-box; width: 100%; height: 100%; max-width: 1320px; margin: 0 auto;
   padding: max(20px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
-  display: grid; grid-template: auto minmax(0, 1fr) auto / 190px minmax(0, 1fr); gap: 18px 40px;
+  display: grid; grid-template: auto auto minmax(0, 1fr) / 190px minmax(0, 1fr); gap: 18px 40px;
 }
 .rg-cabecera { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
-.rg-cabecera h2 { margin: 0 auto 0 0; font: italic 400 34px/1 var(--serif); color: var(--miel); }
+.rg-cuenta { margin: 8px auto 0 6px; }
+.rg-cabecera h2 { margin: 0; font: italic 400 34px/1 var(--serif); color: var(--miel); }
 .rg-cerrar { font-size: 15px !important; }
 .rg-temas { display: none; }
 
-.rg-indice { display: flex; flex-direction: column; gap: 2px; overflow: auto; padding: 3px; }
+.rg-indice { grid-row: 2 / span 2; display: flex; flex-direction: column; gap: 2px; overflow: auto; padding: 3px; }
 .rg-tema {
   padding: 8px 12px !important; border-radius: 6px; text-align: left; font-size: 14px !important; color: var(--marfil-suave) !important;
   transition: background var(--rapido), color var(--rapido);
@@ -19,14 +20,15 @@
 .rg-tema[aria-current="true"] { background: rgba(225, 169, 95, 0.2) !important; color: var(--marfil) !important; }
 
 .rg-lamina { display: flex; flex-direction: column; align-items: center; gap: 22px; min-height: 0; overflow: auto; }
-.rg-texto { flex: none; width: 100%; max-width: 700px; min-height: 186px; text-align: center; }
-.rg-texto h3 { margin: 0 0 12px; font: 400 clamp(28px, 3vw, 42px)/1.05 var(--serif); color: var(--marfil); }
+.rg-texto { flex: none; width: 100%; max-width: 700px; min-height: 132px; text-align: left; }
+.rg-titulo { box-sizing: border-box; width: 100%; max-width: 700px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.rg-titulo h3 { margin: 0 auto 0 0; font: 400 clamp(28px, 3vw, 42px)/1.05 var(--serif); color: var(--marfil); }
 .rg-texto p { margin: 0 0 10px; font-size: 17px; line-height: 1.45; color: rgba(244, 234, 216, 0.86); }
 .rg-texto b { color: var(--brasa); font-weight: 600; }
 .rg-figura { flex: none; position: relative; max-width: 100%; }
 
 /* --alto y --ancho: lo más que puede ocupar el tablero. */
-.rg { --alto: clamp(150px, 100vh - 478px, 330px); --ancho: 330px; }
+.rg { --alto: clamp(150px, 100vh - 432px, 330px); --ancho: 330px; }
 .rg-tablero { position: relative; width: min(var(--ancho), var(--alto) * var(--razon)); aspect-ratio: var(--razon); border-radius: 10px; overflow: hidden; }
 .rg-tablero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rg-aro { fill: none; stroke: #fff; stroke-width: 0.075; }
@@ -81,8 +83,9 @@
 @keyframes rg-va { 0%, 15% { left: 0; top: 20px; } 32% { top: 0; } 50%, 100% { left: calc(100% - 54px); top: 20px; } }
 @keyframes rg-viene { 0%, 15% { right: 0; top: 20px; } 32% { top: 40px; } 50%, 100% { right: calc(100% - 54px); top: 20px; } }
 
-.rg-pie { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
-.rg-pie .secundario:disabled { opacity: 0.35; cursor: default; }
+
+.rg-paso { flex: none; }
+.rg-paso:disabled { opacity: 0.35; cursor: default; }
 .rg-cuenta { font-size: 13px; color: var(--marfil-suave); font-variant-numeric: tabular-nums; }
 
 /* Sin sitio para el índice al lado: se abre con su botón. */
@@ -95,22 +98,25 @@
   }
   .rg-indice.abierto { display: flex; }
   .rg-tema { flex: none; padding: 11px 14px !important; }
-  .rg-pie { justify-content: space-between; }
 }
 
 /* Ventanas bajas */
 @media (max-height: 800px) {
-  .rg { --alto: clamp(150px, 100vh - 450px, 330px); }
+  .rg { --alto: clamp(150px, 100vh - 400px, 330px); }
   .rg-lamina { gap: 12px; }
   .rg-texto { min-height: 0; }
 }
 
 /* Móvil */
 @media (max-width: 560px) {
-  .rg { --alto: clamp(150px, 100vh - 440px, 280px); --ancho: min(260px, 100vw - 120px); padding-left: 18px; padding-right: 18px; gap: 12px; }
+  .rg { --alto: clamp(150px, 100vh - 405px, 280px); --ancho: min(260px, 100vw - 120px); padding-left: 18px; padding-right: 18px; gap: 12px; }
   .rg-lamina { gap: 14px; }
-  .rg-texto { text-align: left; min-height: 0; }
-  .rg-texto h3 { margin-bottom: 8px; }
+  .rg-texto { min-height: 0; }
+  .rg-titulo h3 { font-size: 26px; }
+  /* Flechas en vez de texto, para que quepan junto al título. */
+  .rg-paso:not(.ultima) { width: 44px; height: 40px; padding: 0 !important; font-size: 0 !important; }
+  .rg-paso:not(.ultima)::before { content: '›'; font: 400 30px/34px var(--sans); }
+  .rg-paso.atras::before { content: '‹'; }
   .rg-texto p { margin-bottom: 8px; font-size: 15.5px; line-height: 1.42; }
   .rg-jugada { min-height: 84px; }
   .rg-jugada p { font-size: 17px; }
@@ -125,14 +131,15 @@
 
 /* Móvil en horizontal: la jugada, al lado del tablero. */
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
-  .rg { --alto: min(200px, 100vh - 218px); --ancho: 280px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); gap: 8px; }
+  .rg { --alto: min(200px, 100vh - 194px); --ancho: 280px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); gap: 8px; }
   .rg-cabecera h2 { font-size: 24px; }
   .rg-indice { top: 52px; max-height: calc(100% - 62px); }
   .rg-lamina { flex-flow: row wrap; justify-content: center; align-content: flex-start; gap: 10px 60px; }
   .rg-texto { max-width: none; min-height: 0; }
-  .rg-texto h3 { margin-bottom: 4px; font-size: 22px; }
+  .rg-titulo { max-width: none; } .rg-titulo h3 { font-size: 23px; }
+  .rg-paso { padding: 7px 18px !important; font-size: 15px !important; }
   .rg-texto p { margin-bottom: 3px; font-size: 13.5px; line-height: 1.35; }
-  .rg-jugada { width: 290px; min-height: 66px; justify-content: flex-start; gap: 12px; }
+  .rg-jugada { width: min(290px, 100vw - 420px); min-height: 66px; justify-content: flex-start; gap: 12px; }
   .rg-jugada p { font-size: 16px; }
   .rg-jugada .rg-carta { width: 40px; }
   .rg-ronda { gap: 4px; }
