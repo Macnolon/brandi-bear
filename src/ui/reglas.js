@@ -1,6 +1,7 @@
 // Ventana del tutorial «Reglas»: láminas con índice, Atrás y Siguiente, teclado
 // (flechas y Esc) y deslizar en el móvil. Solo DOM; el contenido está en
-// reglas-laminas.js y el tablero en reglas-tablero.js.
+// reglas-laminas.js y el tablero en reglas-tablero.js. También, la ventana «Cartas» de
+// la partida, con lo que hace cada una.
 import { tuning } from '../tuning.js';
 import { LAMINAS } from './reglas-laminas.js';
 import { construirGuion } from './reglas-guion.js';
@@ -17,6 +18,35 @@ const dibujarRonda = () => `<div class="rg-ronda">
       `<span style="--k:${k - (n - 1) / 2}">${carta('dorso')}</span>`).join('')}</div><b>${n}</b></div>`).join('')}</div>
   <div class="rg-cambio"><span>Tú</span><div>${carta('dorso', 'va')}${carta('dorso', 'viene')}</div><span>Tu compañero</span></div>
 </div>`;
+
+// Ventana con lo que hace cada carta, para consultar durante la partida.
+export function crearCartas(velo, { boton, alAbrir, alCerrar }) {
+  let abierto = false;
+  velo.setAttribute('role', 'dialog');
+  velo.setAttribute('aria-modal', 'true');
+  velo.setAttribute('aria-label', 'Las cartas');
+  velo.innerHTML = `<div class="rg-hoja"><header class="rg-cabecera"><h2>Las cartas</h2></header>${dibujarCartas(LAMINAS.find((l) => l.id === 'cartas').grafico)}</div>`;
+  const cerrarBoton = boton('enlace rg-cerrar', 'Cerrar', () => cerrar());
+  velo.querySelector('header').append(cerrarBoton);
+  velo.addEventListener('click', (e) => { if (e.target === velo) cerrar(); }); // fuera de la hoja
+  addEventListener('keydown', (e) => {
+    if (!abierto || e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // que no deshaga también la jugada a medias
+    cerrar();
+  });
+  function abrir() {
+    abierto = true;
+    alAbrir();
+    requestAnimationFrame(() => cerrarBoton.focus({ preventScroll: true }));
+  }
+  function cerrar() {
+    if (!abierto) return;
+    abierto = false;
+    alCerrar();
+  }
+  return { abrir, cerrar };
+}
 
 // `boton(clase, texto, alPulsar)`: el de pantallas.js. Devuelve {abrir(), cerrar()}.
 export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
@@ -66,11 +96,14 @@ export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
   function animar(grafico, figura, jugada) {
     const pasos = construirGuion(grafico, tuning.reglas);
     const tablero = crearTablero(grafico.vista);
-    const pausa = boton('rg-pausa', 'Pausa', () => {
-      parado = !parado;
-      pausa.textContent = parado ? 'Seguir' : 'Pausa';
-    });
-    parado = false;
+    const pausa = boton('rg-pausa', '', () => ponerPausa(!parado));
+    const ponerPausa = (si) => {
+      parado = si;
+      pausa.classList.toggle('parado', si);
+      pausa.setAttribute('aria-label', si ? 'Seguir' : 'Pausa');
+      pausa.title = si ? 'Seguir' : 'Pausa';
+    };
+    ponerPausa(false);
     figura.append(tablero.nodo, pausa);
     let n = -1, t = 0, antes = null;
     const poner = (i) => {
@@ -99,9 +132,9 @@ export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
     actual = i;
     const { titulo, texto, grafico } = LAMINAS[i];
     lamina.className = `rg-lamina de-${grafico.tipo}`;
-    lamina.innerHTML = `<div class="rg-figura"></div><div class="rg-texto"><h3>${titulo}</h3>${texto.map((p) => `<p>${p}</p>`).join('')}</div><div class="rg-jugada" aria-live="off"></div>`;
+    lamina.innerHTML = `<div class="rg-texto"><h3>${titulo}</h3>${texto.map((p) => `<p>${p}</p>`).join('')}</div><div class="rg-figura"></div><div class="rg-jugada" aria-live="off"></div>`;
     lamina.scrollTop = 0;
-    const [figura, , jugada] = lamina.children;
+    const [, figura, jugada] = lamina.children;
     if (grafico.tipo === 'tablero') animar(grafico, figura, jugada);
     else {
       jugada.remove();
@@ -122,6 +155,7 @@ export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
     else if (e.key === 'ArrowLeft') ir(actual - 1);
     else return;
     e.preventDefault();
+    e.stopImmediatePropagation(); // en la partida, Esc deshace la jugada a medias
   });
 
   // Deslizar con un dedo, solo si va claramente de lado.
@@ -138,7 +172,7 @@ export function crearReglas(velo, { boton, alAbrir, alCerrar }) {
   function abrir() {
     abierto = true;
     verIndice(false);
-    ir(0);
+    ir(actual === LAMINAS.length - 1 ? 0 : actual); // sigue donde se dejó
     alAbrir();
     requestAnimationFrame(() => siguiente.focus({ preventScroll: true }));
   }

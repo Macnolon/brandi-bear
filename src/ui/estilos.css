@@ -171,8 +171,7 @@ button.control:focus-visible { outline: 1.5px solid var(--brasa); outline-offset
 }
 .secundario:hover { background: rgba(225, 169, 95, 0.2) !important; border-color: rgba(255, 191, 115, 0.6) !important; }
 .fila-online { display: flex; gap: 10px; margin-top: 14px; }
-.ver-reglas { margin-top: 10px; }
-.continuar { margin-top: 12px; }
+.continuar, .volver { margin-top: 12px; }
 
 /* Online */
 .codigo, .campo-codigo {
@@ -198,6 +197,29 @@ button.control:focus-visible { outline: 1.5px solid var(--brasa); outline-offset
   transition: opacity var(--lento);
 }
 .con-velo .ayuda { opacity: 0; }
+
+/* Portada: la foto, el título arriba y los dos botones abajo. */
+.inicio.en-portada { background: linear-gradient(180deg, rgba(10, 7, 5, 0.72), rgba(10, 7, 5, 0.05) 38%, rgba(10, 7, 5, 0.05) 62%, rgba(10, 7, 5, 0.8)); }
+.cartel {
+  box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: max(5vh, 18px, env(safe-area-inset-top)) 20px max(7vh, 18px, env(safe-area-inset-bottom));
+}
+.cartel .titulo { font-size: clamp(58px, min(12vw, 19vh), 150px); text-align: center; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75), 0 4px 50px rgba(0, 0, 0, 0.8); }
+.botonera { display: flex; align-items: stretch; gap: 14px; }
+.botonera .control { margin: 0; min-width: 150px; font-size: 22px !important; padding: 15px 30px !important; }
+.botonera .secundario { background: rgba(18, 12, 8, 0.72) !important; }
+
+/* Consultas durante la partida, arriba a la derecha. */
+.consulta {
+  position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); display: flex; gap: 8px;
+  transition: opacity var(--rapido), visibility 0s;
+}
+.con-velo .consulta { opacity: 0; visibility: hidden; }
+.pastilla {
+  padding: 10px 16px !important; border-radius: 999px; border: 1px solid var(--filo) !important; background: rgba(18, 12, 8, 0.6) !important;
+  color: var(--marfil) !important; font: 500 13px/1 var(--sans) !important; transition: border-color var(--rapido);
+}
+.pastilla:hover { border-color: rgba(255, 191, 115, 0.6) !important; }
 
 /* Pantalla completa (móvil), arriba a la izquierda y también en el inicio. */
 .completa {
@@ -320,6 +342,7 @@ kbd {
   .inicio .campo-nombre { margin-bottom: 16px; }
   .inicio .niveles { margin-bottom: 18px; }
   .inicio .pie { margin-top: 14px; }
+  .inicio .volver { margin-top: 4px; }
 }
 
 /* Pantallas táctiles: sin indicaciones de teclado. */
@@ -339,10 +362,12 @@ kbd {
   .inicio .sobretitulo, .inicio .filete, .inicio .pie { display: none; }
   .inicio .titulo { grid-column: 1 / -1; font-size: clamp(38px, 15vh, 60px); }
   .inicio .etiqueta { margin: 0; justify-self: end; }
-  .inicio .campo-nombre, .inicio .niveles, .inicio .primario, .inicio .fila-online, .inicio .ver-reglas { margin: 0; }
+  .inicio .campo-nombre, .inicio .niveles, .inicio .primario, .inicio .fila-online { margin: 0; }
   .inicio .primario { justify-self: end; }
-  .inicio .ver-reglas { grid-column: 1 / -1; justify-self: center; }
+  .inicio .volver { grid-column: 1 / -1; margin: 0; }
   .inicio .continuar { grid-column: 1 / -1; margin: 0; }
+  .botonera .control { min-width: 120px; font-size: 18px !important; padding: 10px 24px !important; }
+  .cartel { padding-top: 10px; padding-bottom: 10px; }
   .estado { margin: 10px 0 12px; }
   .pie-codigo { margin-top: 8px; }
   .titulo-fin { font-size: clamp(40px, 17vh, 64px); }

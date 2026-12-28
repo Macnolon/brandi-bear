@@ -6,7 +6,7 @@
 // sus controles y los velos a pantalla completa del inicio y del fin.
 //
 // API:
-// - inicio({nivel, guardada, nombre, alNombre(texto)}) →
+// - inicio({nivel, guardada, nombre, alNombre(texto)}): portada y opciones →
 //   Promise<{accion: 'solo'|'crear'|'unirse'|'continuar', nivel, nombre}>
 // - mesa({giro, online}): desde qué asiento se mira (nombres y colores) y si el compañero es humano.
 // - sala(), unirse(), avisoConexion(): partida online.
@@ -23,7 +23,7 @@
 
 import { crearVelos } from './velos.js';
 import { LARGO_NOMBRE } from '../nombre.js';
-import { crearReglas } from './reglas.js';
+import { crearCartas, crearReglas } from './reglas.js';
 import { alternarPantalla, modoPantalla } from './pantalla-completa.js';
 
 const NOMBRES = ['Rojo', 'Amarillo', 'Azul', 'Verde'];
@@ -238,20 +238,40 @@ export function crearPantallas(raiz, { colores }) {
   });
 
   const vInicio = velo('inicio');
-  // El tutorial tapa el inicio sin cerrarlo: al volver sigue todo como estaba.
-  const vReglas = velo('reglas');
-  const reglas = crearReglas(vReglas, {
-    boton,
-    alAbrir() {
-      vInicio.inert = true;
-      abrirVelo(vReglas);
-    },
-    alCerrar() {
-      vInicio.inert = false;
-      cerrarVelo(vReglas);
-      vInicio.querySelector('.ver-reglas')?.focus({ preventScroll: true });
-    },
-  });
+
+  // Ventanas de ayuda: tapan lo que hay sin cerrarlo, y al volver sigue todo igual.
+  function ventana(clase, crear) {
+    const v = velo(clase);
+    let tapados = [];
+    let origen = null; // el botón que la abrió
+    const { abrir } = crear(v, {
+      boton,
+      alAbrir() {
+        tapados = [...raiz.children].filter((n) => n !== v && !n.inert);
+        for (const n of tapados) n.inert = true;
+        abrirVelo(v);
+      },
+      alCerrar() {
+        for (const n of tapados) n.inert = false;
+        cerrarVelo(v);
+        origen?.focus({ preventScroll: true });
+      },
+    });
+    return (e) => {
+      origen = e.currentTarget;
+      abrir();
+    };
+  }
+  const abrirReglas = ventana('reglas', crearReglas);
+  const abrirCartas = ventana('ver-cartas', crearCartas);
+
+  // Arriba a la derecha durante la partida; con un velo abierto no se ven.
+  const consulta = el('div', 'consulta');
+  consulta.append(boton('pastilla', 'Reglas', abrirReglas), boton('pastilla', 'Cartas', abrirCartas));
+  raiz.prepend(consulta);
+
+  // La portada (Jugar y Reglas) sale al abrir el juego; después se vuelve a las opciones.
+  let portadaVista = false;
   function inicio({ nivel = 'normal', guardada = null, nombre = '', alNombre = () => {} } = {}) {
     return new Promise((resolver) => {
       let elegido = nivel;
@@ -295,12 +315,29 @@ export function crearPantallas(raiz, { colores }) {
       const online = el('div', 'fila-online');
       online.append(boton('secundario', 'Crear partida', elegir('crear')), boton('secundario', 'Unirse', elegir('unirse')));
       const pie = el('p', 'pie', 'Solo contra las IA, o con un amigo de compañero');
-      tarjeta.append(etiquetaNombre, campo, etiqueta, grupo, jugar, online, boton('secundario ver-reglas', 'Reglas', reglas.abrir));
+      tarjeta.append(etiquetaNombre, campo, etiqueta, grupo, jugar, online);
       if (guardada) tarjeta.append(boton('enlace continuar', `Continuar la partida ${guardada}`, elegir('continuar')));
-      tarjeta.append(pie);
-      vInicio.replaceChildren(tarjeta);
-      abrirVelo(vInicio);
-      requestAnimationFrame(() => jugar.focus({ preventScroll: true }));
+      tarjeta.append(pie, boton('enlace volver', 'Volver', () => verPortada()));
+
+      const cartel = el('div', 'cartel', '<h1 class="titulo">Brandi <span>Bear</span></h1>');
+      const entrar = boton('primario', 'Jugar', () => verOpciones());
+      const botonera = el('div', 'botonera');
+      botonera.append(entrar, boton('secundario ver-reglas', 'Reglas', abrirReglas));
+      cartel.append(botonera);
+
+      function poner(nodo, foco) {
+        vInicio.classList.toggle('en-portada', nodo === cartel);
+        vInicio.replaceChildren(nodo);
+        abrirVelo(vInicio);
+        requestAnimationFrame(() => foco.focus({ preventScroll: true }));
+      }
+      const verPortada = () => poner(cartel, entrar);
+      function verOpciones() {
+        portadaVista = true;
+        poner(tarjeta, jugar);
+      }
+      if (portadaVista) verOpciones();
+      else verPortada();
     });
   }
 
