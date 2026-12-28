@@ -23,6 +23,7 @@
 
 import { crearVelos } from './velos.js';
 import { LARGO_NOMBRE } from '../nombre.js';
+import { crearReglas } from './reglas.js';
 import { alternarPantalla, modoPantalla } from './pantalla-completa.js';
 
 const NOMBRES = ['Rojo', 'Amarillo', 'Azul', 'Verde'];
@@ -237,6 +238,20 @@ export function crearPantallas(raiz, { colores }) {
   });
 
   const vInicio = velo('inicio');
+  // El tutorial tapa el inicio sin cerrarlo: al volver sigue todo como estaba.
+  const vReglas = velo('reglas');
+  const reglas = crearReglas(vReglas, {
+    boton,
+    alAbrir() {
+      vInicio.inert = true;
+      abrirVelo(vReglas);
+    },
+    alCerrar() {
+      vInicio.inert = false;
+      cerrarVelo(vReglas);
+      vInicio.querySelector('.ver-reglas')?.focus({ preventScroll: true });
+    },
+  });
   function inicio({ nivel = 'normal', guardada = null, nombre = '', alNombre = () => {} } = {}) {
     return new Promise((resolver) => {
       let elegido = nivel;
@@ -280,7 +295,7 @@ export function crearPantallas(raiz, { colores }) {
       const online = el('div', 'fila-online');
       online.append(boton('secundario', 'Crear partida', elegir('crear')), boton('secundario', 'Unirse', elegir('unirse')));
       const pie = el('p', 'pie', 'Solo contra las IA, o con un amigo de compañero');
-      tarjeta.append(etiquetaNombre, campo, etiqueta, grupo, jugar, online);
+      tarjeta.append(etiquetaNombre, campo, etiqueta, grupo, jugar, online, boton('secundario ver-reglas', 'Reglas', reglas.abrir));
       if (guardada) tarjeta.append(boton('enlace continuar', `Continuar la partida ${guardada}`, elegir('continuar')));
       tarjeta.append(pie);
       vInicio.replaceChildren(tarjeta);

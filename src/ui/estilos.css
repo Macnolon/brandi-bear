@@ -171,6 +171,7 @@ button.control:focus-visible { outline: 1.5px solid var(--brasa); outline-offset
 }
 .secundario:hover { background: rgba(225, 169, 95, 0.2) !important; border-color: rgba(255, 191, 115, 0.6) !important; }
 .fila-online { display: flex; gap: 10px; margin-top: 14px; }
+.ver-reglas { margin-top: 10px; }
 .continuar { margin-top: 12px; }
 
 /* Online */
@@ -338,8 +339,9 @@ kbd {
   .inicio .sobretitulo, .inicio .filete, .inicio .pie { display: none; }
   .inicio .titulo { grid-column: 1 / -1; font-size: clamp(38px, 15vh, 60px); }
   .inicio .etiqueta { margin: 0; justify-self: end; }
-  .inicio .campo-nombre, .inicio .niveles, .inicio .primario, .inicio .fila-online { margin: 0; }
+  .inicio .campo-nombre, .inicio .niveles, .inicio .primario, .inicio .fila-online, .inicio .ver-reglas { margin: 0; }
   .inicio .primario { justify-self: end; }
+  .inicio .ver-reglas { grid-column: 1 / -1; justify-self: center; }
   .inicio .continuar { grid-column: 1 / -1; margin: 0; }
   .estado { margin: 10px 0 12px; }
   .pie-codigo { margin-top: 8px; }

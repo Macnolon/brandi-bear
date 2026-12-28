@@ -1,0 +1,140 @@
+/* Tutorial «Reglas» (src/ui/reglas.js). Usa los colores y botones de estilos.css. */
+.velo.reglas { z-index: 3; display: block; overflow: hidden; background: radial-gradient(ellipse at 40% 40%, #2b1c12, #120c08 80%); }
+.rg {
+  box-sizing: border-box; height: 100%; max-width: 1320px; margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
+  display: grid; grid-template: auto minmax(0, 1fr) auto / 190px minmax(0, 1fr); gap: 18px 40px;
+}
+.rg-cabecera { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.rg-cabecera h2 { margin: 0 auto 0 0; font: italic 400 34px/1 var(--serif); color: var(--miel); }
+.rg-cerrar { font-size: 15px !important; }
+.rg-temas { display: none; }
+
+.rg-indice { display: flex; flex-direction: column; gap: 2px; overflow: auto; padding: 3px; }
+.rg-tema {
+  padding: 8px 12px !important; border-radius: 6px; text-align: left; font-size: 14px !important; color: var(--marfil-suave) !important;
+  transition: background var(--rapido), color var(--rapido);
+}
+.rg-tema:hover { background: rgba(244, 234, 216, 0.08) !important; color: var(--marfil) !important; }
+.rg-tema[aria-current="true"] { background: rgba(225, 169, 95, 0.2) !important; color: var(--marfil) !important; }
+
+.rg-lamina { display: grid; grid-template: "figura texto" minmax(0, 1fr) "jugada texto" auto / minmax(0, 1.5fr) minmax(260px, 1fr); gap: 14px 40px; min-height: 0; }
+.rg-figura { grid-area: figura; position: relative; min-height: 0; container-type: size; display: grid; place-items: center; }
+.rg-texto { grid-area: texto; align-self: center; overflow: auto; max-height: 100%; }
+.rg-texto h3 { margin: 0 0 18px; font: 400 clamp(30px, 3.4vw, 46px)/1.05 var(--serif); color: var(--marfil); }
+.rg-texto p { margin: 0 0 14px; font-size: 17px; line-height: 1.5; color: rgba(244, 234, 216, 0.86); }
+.rg-texto b { color: var(--brasa); font-weight: 600; }
+
+.rg-tablero {
+  position: relative; width: min(100cqw, 100cqh * var(--razon)); aspect-ratio: var(--razon);
+  border-radius: 14px; overflow: hidden;
+}
+.rg-tablero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rg-aro { fill: none; stroke: #fff; stroke-width: 0.075; }
+.rg-brillo { fill: rgba(255, 210, 60, 0.45); stroke: #ffd23c; stroke-width: 0.06; }
+.rg-pisada { fill: rgba(40, 18, 6, 0.72); }
+.rg-numero { font: 700 0.3px var(--sans); fill: #fff3dc; text-anchor: middle; }
+.rg-etiqueta { font: italic 600 0.56px var(--serif); fill: #2f1a0c; text-anchor: middle; }
+.rg-etiqueta.clara { fill: var(--marfil); }
+.rg-no { fill: #b0222b; stroke: #fff; stroke-width: 0.045; }
+.rg-aspa { fill: none; stroke: #fff; stroke-width: 0.075; stroke-linecap: round; }
+.rg-pausa {
+  position: absolute; right: 0; bottom: 0; padding: 8px 14px !important; border-radius: 999px; font-size: 12px !important;
+  background: rgba(18, 12, 8, 0.72) !important; color: var(--marfil) !important;
+}
+
+.rg-carta { display: block; width: 58px; aspect-ratio: 5 / 7; border-radius: 4px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.8); }
+.rg-jugada { grid-area: jugada; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 92px; }
+.rg-jugada p { margin: 0; max-width: 21em; font: italic 500 19px/1.3 var(--serif); color: var(--marfil); }
+.rg-jugadas { display: flex; gap: 6px; flex: none; }
+.rg-jugadas:empty { display: none; }
+.rg-carta.elegida { transform: translateY(-8px); box-shadow: 0 0 0 2px var(--brasa), 0 10px 18px -8px #000; }
+.rg-carta.apagada { filter: brightness(0.45); }
+
+/* Las cartas y la ronda */
+.rg-lamina.de-cartas, .rg-lamina.de-ronda { grid-template-rows: minmax(0, 1fr); grid-template-areas: "figura texto"; }
+.de-cartas { grid-template-columns: minmax(0, 2.6fr) minmax(170px, 1fr) !important; }
+.de-cartas .rg-figura { container-type: normal; overflow: auto; }
+.rg-cartas { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+.rg-cartas li { display: flex; align-items: center; gap: 16px; font-size: 15px; line-height: 1.35; color: rgba(244, 234, 216, 0.86); }
+.rg-cartas b { display: block; font: italic 500 20px/1.2 var(--serif); color: var(--marfil); }
+.rg-cartas .rg-carta { width: 72px; }
+.rg-abanico { display: flex; flex: none; }
+.rg-cartas .varias { grid-column: 1 / -1; }
+.rg-cartas .varias .rg-carta + .rg-carta { margin-left: -30px; }
+
+.rg-ronda { width: 100%; display: grid; gap: clamp(24px, 9cqh, 72px); }
+.rg-repartos { display: flex; justify-content: space-between; gap: 8px; }
+.rg-reparto { flex: 1; text-align: center; animation: rg-reparto 6s calc(var(--i) * 1.2s) infinite both; }
+.rg-reparto b { display: block; margin-top: 10px; font: 500 30px/1 var(--serif); color: var(--miel); }
+.rg-mano { position: relative; height: clamp(66px, 14cqw, 104px); }
+.rg-mano span { position: absolute; left: 50%; bottom: 0; transform-origin: 50% 160%; transform: translateX(-50%) rotate(calc(var(--k) * 8deg)); }
+.rg-mano .rg-carta { width: clamp(30px, 7.4cqw, 54px); }
+@keyframes rg-reparto { 0%, 22%, 100% { opacity: 0.45; transform: none; } 6%, 16% { opacity: 1; transform: translateY(-6px); } }
+.rg-cambio { display: flex; align-items: center; justify-content: center; gap: 20px; font: italic 500 19px/1.2 var(--serif); color: var(--marfil); }
+.rg-cambio > span { flex: 1; } .rg-cambio > span:first-child { text-align: right; }
+.rg-cambio div { position: relative; width: clamp(150px, 38cqw, 260px); height: 124px; }
+.rg-cambio .rg-carta { position: absolute; top: 20px; width: 54px; }
+.rg-cambio .va { left: 0; animation: rg-va 4s infinite var(--curva); }
+.rg-cambio .viene { right: 0; animation: rg-viene 4s infinite var(--curva); }
+@keyframes rg-va { 0%, 15% { left: 0; top: 20px; } 32% { top: 0; } 50%, 100% { left: calc(100% - 54px); top: 20px; } }
+@keyframes rg-viene { 0%, 15% { right: 0; top: 20px; } 32% { top: 40px; } 50%, 100% { right: calc(100% - 54px); top: 20px; } }
+
+.rg-pie { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
+.rg-pie .secundario:disabled { opacity: 0.35; cursor: default; }
+.rg-cuenta { font-size: 13px; color: var(--marfil-suave); font-variant-numeric: tabular-nums; }
+
+/* Sin sitio para el índice al lado: se abre con su botón. */
+@media (max-width: 1080px), (max-height: 560px) {
+  .rg { grid-template-columns: minmax(0, 1fr); position: relative; }
+  .rg-temas { display: block; padding: 8px 16px !important; font-size: 15px !important; }
+  .rg-indice {
+    display: none; position: absolute; z-index: 2; right: 20px; top: 68px; width: min(280px, 80vw); max-height: calc(100% - 90px); box-sizing: border-box;
+    padding: 8px; border-radius: 12px; background: #1d130c; border: 1px solid var(--filo); box-shadow: 0 20px 40px -10px #000;
+  }
+  .rg-indice.abierto { display: flex; }
+  .rg-tema { flex: none; padding: 11px 14px !important; }
+  .rg-pie { justify-content: space-between; }
+}
+
+/* Vertical: título, gráfico, jugada y texto, uno debajo de otro. */
+@media (max-aspect-ratio: 1/1) {
+  .rg { padding-left: 18px; padding-right: 18px; gap: 12px; }
+  .rg-lamina, .rg-lamina.de-ronda { grid-template: "figura" minmax(200px, 1fr) "jugada" auto "texto" auto / minmax(0, 1fr) !important; gap: 10px; overflow: auto; }
+  .rg-lamina.de-cartas { grid-template: "texto" auto "figura" auto / minmax(0, 1fr) !important; align-content: start; }
+  .rg-texto { max-height: none; overflow: visible; }
+  .rg-texto h3 { margin-bottom: 8px; font-size: 28px; }
+  .rg-texto p { margin-bottom: 8px; font-size: 15.5px; line-height: 1.42; }
+  .rg-jugada { min-height: 84px; }
+  .rg-jugada p { font-size: 17px; }
+}
+@media (max-width: 560px) {
+  .rg-cartas { gap: 14px 12px; }
+  .rg-cartas li { gap: 10px; font-size: 13.5px; }
+  .rg-cartas .varias { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .rg-cartas .rg-carta { width: 50px; }
+  .rg-cartas .varias .rg-carta + .rg-carta { margin-left: -14px; }
+  .rg-mano { height: 60px; }
+  .rg-cambio { gap: 10px; font-size: 16px; }
+}
+
+/* Móvil en horizontal: la jugada bajo el texto, para dejarle todo el alto al tablero. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .rg { padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); gap: 8px; }
+  .rg-cabecera h2 { font-size: 24px; }
+  .rg-indice { top: 52px; max-height: calc(100% - 62px); }
+  .rg-lamina { grid-template: "figura texto" minmax(0, 1fr) "figura jugada" auto / minmax(0, 1fr) minmax(0, 1fr); gap: 6px 24px; }
+  .rg-texto h3 { margin-bottom: 6px; font-size: 24px; }
+  .rg-texto p { margin-bottom: 6px; font-size: 14px; line-height: 1.35; }
+  .rg-jugada { min-height: 66px; justify-content: flex-start; gap: 12px; }
+  .rg-jugada p { font-size: 15px; }
+  .rg-jugada .rg-carta { width: 40px; }
+  .rg-ronda { gap: 10px; }
+  .rg-cambio div { height: 96px; } .rg-cambio .rg-carta { width: 40px; top: 18px; }
+  .rg-cartas { gap: 10px 16px; } .rg-cartas .rg-carta { width: 42px; } .rg-cartas li { font-size: 13px; gap: 10px; }
+  .rg-cartas b { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-reparto, .rg-cambio .rg-carta { animation: none; }
+}

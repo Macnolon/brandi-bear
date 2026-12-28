@@ -104,6 +104,12 @@ export const tuning = {
   nombres: { letra: 0.56, anchoMax: 3, base: 0.12, raya: 0.42, bordeIzquierdo: -4.57,
              sitios: { 0: { x: 3.4, z: 3.65 }, 1: { x: 3.1, z: -3.5 }, 2: { x: -3.1, z: -3.5 }, 3: { x: -3.4, z: 3.65 } },
              quemado: [0.30, 0.20, 0.14], tostado: [0.77, 0.62, 0.52], halo: [0.91, 0.82, 0.76] },
+  // Gráficos del tutorial (src/ui/reglas*.js), en ms. entrada = antes de mover; reposo =
+  // mínimo tras el movimiento; saltoRapido = por casilla en la vuelta entera; cruz = lo
+  // que se ve la cruz antes de volver; marca = entre un aro y el siguiente; leerBase y
+  // leerLetra = tiempo para leer el pie.
+  reglas: { entrada: 800, reposo: 1500, saltoCasilla: 260, saltoRapido: 60, vuelo: 750, cruz: 900, marca: 45,
+            leerBase: 1400, leerLetra: 45 },
   // Partida online (src/net/), en ms. latido = cada cuánto se avisa de que se
   // sigue ahí; limite = silencio que se da por corte; reintento = pausa antes de
   // volver a conectar, que crece hasta reintentoMax; abrir = lo que se espera a que conecte; intentos = veces
